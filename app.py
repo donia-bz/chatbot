@@ -9,15 +9,12 @@ from langdetect import detect
 import base64
 from dotenv import load_dotenv
 
-# ------------------ CHARGEMENT CLÉ API ------------------
 load_dotenv()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 genai.configure(api_key=GOOGLE_API_KEY)
 
-# ------------------ CONFIGURATION PAGE ------------------
 st.set_page_config(page_title="Chatbot Cam2Drive", layout="wide")
 
-# ------------------ CSS DESIGN ------------------
 st.markdown("""
     <style>
         .main { background-color: #f7f9fc; padding: 20px; }
@@ -51,7 +48,6 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# ------------------ SESSION INIT ------------------
 st.sidebar.title("📁 Historique")
 if "sessions" not in st.session_state:
     st.session_state.sessions = {}
@@ -67,11 +63,9 @@ if st.sidebar.button("➕ Nouvelle conversation"):
     st.session_state.sessions[new_session] = []
     st.session_state.current_session = new_session
 
-# ------------------ TITRE ------------------
 st.title("🤖 Chatbot Cam2Drive")
 st.markdown("Posez votre question ou exprimez votre avis (français ou arabe) :")
 
-# ------------------ SENTIMENT ANALYSIS ------------------
 sentiment_pipeline = pipeline("sentiment-analysis", model="nlptown/bert-base-multilingual-uncased-sentiment")
 LOG_FILE = "data/logs.csv"
 
@@ -93,7 +87,6 @@ def analyser_et_enregistrer(message):
         f.write(f"{now},{message},{sentiment},{adjusted_score:.4f}\n")
     return sentiment, adjusted_score
 
-# ------------------ SYNTHÈSE VOCALE ------------------
 def synthese_vocale(text, lang_code):
     try:
         tts = gTTS(text=text, lang=lang_code)
@@ -112,7 +105,6 @@ def synthese_vocale(text, lang_code):
     except Exception as e:
         return f"Erreur TTS : {e}"
 
-# ------------------ RÉPONSE LOCALE DE SECOURS ------------------
 def generate_response_local(message):
     message_lower = message.lower()
 
@@ -135,7 +127,6 @@ def generate_response_local(message):
     else:
         return "❓ Merci pour votre message. Pouvez-vous préciser votre demande ou question ? Je ferai de mon mieux pour vous aider."
 
-# ------------------ RÉPONSE AVEC GEMINI + FALLBACK ------------------
 def generate_response(message):
     try:
         model = genai.GenerativeModel("gemini-1.5-pro")
@@ -145,7 +136,6 @@ def generate_response(message):
         st.warning("⚠️ Gemini indisponible. Réponse générée localement.")
         return generate_response_local(message)
 
-# ------------------ AFFICHAGE ------------------
 session_key = st.session_state.current_session
 if session_key not in st.session_state.sessions:
     st.session_state.sessions[session_key] = []
@@ -181,7 +171,6 @@ for i, entry in enumerate(st.session_state.sessions[session_key]):
 
 st.markdown('</div>', unsafe_allow_html=True)
 
-# ------------------ SAISIE UTILISATEUR ------------------
 user_input = st.chat_input("Votre message...")
 if user_input:
     sentiment, score = analyser_et_enregistrer(user_input)
