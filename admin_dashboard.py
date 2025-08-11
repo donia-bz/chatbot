@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
+from io import BytesIO
 
 st.set_page_config(page_title="Dashboard Admin", layout="wide")
 st.markdown("""
@@ -110,6 +111,19 @@ def process_negative_messages(df):
     
     csv = neg_df[["timestamp", "message", "score"]].to_csv(index=False).encode('utf-8')
     st.download_button("📤 Télécharger tous les messages négatifs", data=csv, file_name='messages_negatifs.csv', mime='text/csv')
+
+    # Export Excel des messages négatifs
+    if not neg_df.empty:
+        excel_buffer = BytesIO()
+        with pd.ExcelWriter(excel_buffer, engine='openpyxl') as writer:
+            neg_df[["timestamp", "message", "score"]].to_excel(writer, index=False, sheet_name='messages_negatifs')
+        excel_buffer.seek(0)
+        st.download_button(
+            label="📥 Exporter les messages négatifs en Excel",
+            data=excel_buffer,
+            file_name='messages_negatifs.xlsx',
+            mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
     
     return df
 
@@ -118,6 +132,18 @@ if os.path.exists(LOG_FILE):
 
     st.subheader("📁 Historique des messages")
     st.dataframe(df[::-1], use_container_width=True)
+
+    # Export Excel de l'historique complet
+    full_excel_buffer = BytesIO()
+    with pd.ExcelWriter(full_excel_buffer, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='historique')
+    full_excel_buffer.seek(0)
+    st.download_button(
+        label="📥 Télécharger l'historique en Excel",
+        data=full_excel_buffer,
+        file_name='historique_logs.xlsx',
+        mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
 
     pos_percent, neg_percent, total = calculate_metrics(df)
 

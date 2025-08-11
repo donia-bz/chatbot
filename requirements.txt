@@ -3,3 +3,8 @@ transformers
 pandas
 scikit-learn
 torch
+openpyxl
+google-generativeai
+gTTS
+langdetect
+python-dotenv
