@@ -144,7 +144,6 @@ if os.path.exists(LOG_FILE):
         file_name='historique_logs.xlsx',
         mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
-
     pos_percent, neg_percent, total = calculate_metrics(df)
 
     st.subheader("📈 Bilan de satisfaction")
